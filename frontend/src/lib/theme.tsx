@@ -31,7 +31,6 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const saved = localStorage.getItem("voicelegacy_theme") as Theme | null;
     const initial = saved === "dark" ? "dark" : "light";
-    setTheme(initial);
     document.documentElement.classList.toggle("dark", initial === "dark");
     document.documentElement.classList.toggle("light", initial === "light");
   }, []);
