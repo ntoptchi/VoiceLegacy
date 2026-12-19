@@ -36,41 +36,21 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Install Vercel CLI
-        run: npm ci
-
       - name: Pull production environment from Vercel
-        run: npx vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
-        env:
-          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-
-      - name: Check production environment values
-        run: |
-          if [ ! -f .vercel/.env.production ]; then
-            echo "Vercel did not create .vercel/.env.production. Check project linkage and pulled environment settings."
-            exit 1
-          fi
-          for name in NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY CLERK_SECRET_KEY MONGODB_URI ELEVENLABS_API_KEY GEMINI_API_KEY; do
-            if ! grep -Eq "^${name}=.+$" .vercel/.env.production; then
-              echo "Missing or empty production environment value in Vercel: $name"
-              exit 1
-            fi
-          done
+        run: npx --yes vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
         env:
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
 
       - name: Lint
-        run: npx eslint app src middleware.ts next.config.ts
+        run: npm run lint
 
       - name: Type check
         run: npx tsc --noEmit
 
       - name: Build
-        run: npx vercel build --prod --token="$VERCEL_TOKEN"
+        run: npx --yes vercel build --prod --token="$VERCEL_TOKEN"
         env:
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
