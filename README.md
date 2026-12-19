@@ -108,6 +108,11 @@ Dashboard (/dashboard)    → Profile, export, delete data
 
 ```
 VoiceLegacy/
+├── .github/
+│   └── workflows/
+│       ├── continuous-integration.yml    # Lint, type-check, and production build
+│       └── continuous-deployment.yml    # Optional Vercel production deployment
+├── backend/                    # Backend project notes
 ├── frontend/
 │   ├── app/                    # Next.js pages and API routes
 │   │   ├── api/                # Backend API routes
@@ -121,17 +126,19 @@ VoiceLegacy/
 │   │   ├── consent/            # Privacy consent page
 │   │   ├── phrases/            # Phrase bank page
 │   │   ├── speak/              # Speak For Me page
-│   │   └── dashboard/          # User dashboard
+│   │   ├── dashboard/          # User dashboard
+│   │   └── sign-in, sign-up/   # Clerk authentication pages
 │   ├── src/
 │   │   ├── components/         # Shared UI components
 │   │   └── lib/                # Backend helpers, DB, API clients
 │   ├── public/                 # Static assets
 │   ├── scripts/                # Seed + index scripts
-│   └── .env.local.example      # Environment variable template
-├── voicelegacy-plan.md         # Full project plan
-├── PROGRESS.md                 # Build progress tracker
-├── PITCH.md                    # Pitch guide for judges
-└── SCRIPT.md                   # Demo video script
+│   ├── .env.local.example      # Environment variable template
+│   ├── package.json            # Frontend scripts and dependencies
+│   └── next.config.ts          # Next.js configuration
+├── .env.example                # Root environment template
+├── README.md
+└── LICENSE
 ```
 
 ---
@@ -156,14 +163,23 @@ npx tsx scripts/ensure-indexes.ts
 
 ## Deployment
 
-The app deploys to Vercel:
+The app is hosted on Vercel. Set the Vercel project **Root Directory** to `frontend` and configure the application environment variables in the Vercel project's **Production** environment. Use the names in [`frontend/.env.local.example`](frontend/.env.local.example); keep private keys and connection strings in Vercel as sensitive values.
 
-1. Import the GitHub repo on [vercel.com](https://vercel.com)
-2. Set **Root Directory** to `frontend`
-3. Import environment variables from `.env.local`
-4. In MongoDB Atlas, add `0.0.0.0/0` to the IP Access List for serverless
-5. In Clerk, add the Vercel domain to allowed origins
-6. Deploy
+In MongoDB Atlas, allow connections from Vercel and add the deployed domain to Clerk's allowed origins.
+
+### GitHub Actions
+
+The `Continuous Integration` workflow runs on pushes and pull requests targeting `main`. It installs the frontend dependencies, runs ESLint and TypeScript checks, then pulls the production environment from Vercel and builds the app. It uses the real production environment configured in Vercel; it does not enable mock integrations.
+
+Add these **repository secrets** in GitHub under **Settings → Secrets and variables → Actions → Repository secrets** so Actions can authenticate to Vercel:
+
+- `VERCEL_TOKEN` — a Vercel access token
+- `VERCEL_ORG_ID` — the Vercel team/account ID
+- `VERCEL_PROJECT_ID` — the Vercel project ID
+
+Application keys such as Clerk, MongoDB, ElevenLabs, and Gemini stay configured in Vercel. CI pulls them with the Vercel CLI; do not duplicate them in GitHub.
+
+The `Continuous Deployment` workflow deploys production from pushes to `main`, but is disabled by default. To enable it, add the repository variable `VERCEL_DEPLOY_ENABLED` with the value `true`. It uses the same Vercel repository secrets and the project's Production environment variables.
 
 ---
 
